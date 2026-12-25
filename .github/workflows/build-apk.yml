@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    env:
+      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -22,6 +24,8 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Preinstall Android build-tools
         run: |
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version
           SDK="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK/cmdline-tools"
           cd /tmp
@@ -32,7 +36,9 @@ jobs:
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses > /dev/null || true
           "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "build-tools;35.0.0" "platforms;android-33"
       - name: Build debug APK
-        run: buildozer android debug
+        run: |
+          export PATH="$JAVA_HOME/bin:$PATH"
+          buildozer android debug
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
