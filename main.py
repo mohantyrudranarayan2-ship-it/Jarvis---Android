@@ -219,25 +219,17 @@ class JarvisApp(App):
             result = self.ask_openai(text, language, key)
         self.speak(result)
 
-    def ask_openai(self, prompt, language, api_key):
-        if not api_key:
-            return "Please enter your OpenAI API key above to enable the AI brain. Basic commands work without it."
-        try:
-            response = requests.post(
-                "https://api.openai.com/v1/chat/completions",
-                headers={"Authorization": f"Bearer {api_key}",
-                         "Content-Type": "application/json"},
-                json={"model": "gpt-4o-mini",
-                      "messages": [
-                          {"role": "system", "content":
-                           f"You are JARVIS, a helpful Android assistant. Reply in {language}. "
-                           "For Odia, use natural Odia script. Be concise and safe."},
-                          {"role": "user", "content": prompt}],
-                      "temperature": 0.5},
-                timeout=45)
-            if response.status_code != 200:
-                return f"OpenAI API returned {response.status_code}: {response.text[:500]}"
-            return response.json()["choices"][0]["message"]["content"].strip()
+        def ask_openai(self, prompt, language, api_key):
+          if not api_key:
+            return "Please enter your Gemini API key in Settings."
+                try:
+                url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + api_key.strip()
+                text = f"You are JARVIS, a helpful voice assistant. Reply short. For Odia, use natural Odia. Language: {language}. User: {prompt}"
+                payload = {"contents": [{"parts": [{"text": text}]}]}
+                response = requests.post(url, json=payload, timeout=45)
+                if response.status_code != 200:
+                    return f"Gemini API returned {response.status_code}: {response.text[:200]}"
+                return response.json()["candidates"][0]["content"]["parts"][0]["text"]
         except Exception as exc:
             return f"AI connection error: {exc}"
 
