@@ -219,22 +219,38 @@ class JarvisApp(App):
             result = self.ask_openai(text, language, key)
         self.speak(result)
 
-        def ask_openai(self, prompt, language, api_key):
-          if not api_key:
-            return "Please enter your Gemini API key in Settings."
+    def ask_openai(self, prompt, language, api_key):
+        if not api_key:
+            return "Please enter your OpenAI API key."
+
         try:
             url = "https://api.openai.com/v1/chat/completions"
-            text = "Tum ek helpful AI assistant ho. User ki bhasha me jawab do."
-            payload = {"model": "gpt-4o-mini", "messages": [{"role": "system", "content": text}, {"role": "user", "content": prompt}]}
-            response = requests.post(url, json=payload, headers=headers, timeout=20)
-                if response.status_code == 200:
+            system_text = (
+                "You are a helpful AI assistant. "
+                f"Reply in {language}."
+            )
+            payload = {
+                "model": "gpt-4o-mini",
+                "messages": [
+                    {"role": "system", "content": system_text},
+                    {"role": "user", "content": prompt},
+                ],
+            }
+            headers = {
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            }
+            response = requests.post(
+                url, json=payload, headers=headers, timeout=20
+            )
+            if response.status_code == 200:
                 return response.json()["choices"][0]["message"]["content"]
             return "OpenAI Error: " + str(response.status_code)
-            except Exception as e:
-            return "Net Error: " + str(e)
+        except Exception as exc:
+            return "Net Error: " + str(exc)
 
     def get_weather(self, city):
-            try:
+        try:
             geo = requests.get("https://geocoding-api.open-meteo.com/v1/search",
                                params={"name": city, "count": 1, "language": "en", "format": "json"},
                                timeout=15)
