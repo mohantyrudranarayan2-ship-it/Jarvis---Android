@@ -222,7 +222,7 @@ class JarvisApp(App):
         def ask_openai(self, prompt, language, api_key):
           if not api_key:
             return "Please enter your Gemini API key in Settings."
-        try:
+            try:
             url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + api_key.strip()
             text = f"You are JARVIS, a helpful voice assistant. Reply short. For Odia, use natural Odia. Language: {language}. User: {prompt}"
             payload = {"contents": [{"parts": [{"text": text}]}]}
