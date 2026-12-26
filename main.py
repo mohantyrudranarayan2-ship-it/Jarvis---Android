@@ -222,14 +222,14 @@ class JarvisApp(App):
         def ask_openai(self, prompt, language, api_key):
           if not api_key:
             return "Please enter your Gemini API key in Settings."
-                try:
-                url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + api_key.strip()
-                text = f"You are JARVIS, a helpful voice assistant. Reply short. For Odia, use natural Odia. Language: {language}. User: {prompt}"
-                payload = {"contents": [{"parts": [{"text": text}]}]}
-                response = requests.post(url, json=payload, timeout=45)
-                if response.status_code != 200:
-                    return f"Gemini API returned {response.status_code}: {response.text[:200]}"
-                return response.json()["candidates"][0]["content"]["parts"][0]["text"]
+        try:
+            url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + api_key.strip()
+            text = f"You are JARVIS, a helpful voice assistant. Reply short. For Odia, use natural Odia. Language: {language}. User: {prompt}"
+            payload = {"contents": [{"parts": [{"text": text}]}]}
+             response = requests.post(url, json=payload, timeout=45)
+            if response.status_code != 200:
+                return f"Gemini API returned {response.status_code}: {response.text[:200]}"
+            return response.json()["candidates"][0]["content"]["parts"][0]["text"]
         except Exception as exc:
             return f"AI connection error: {exc}"
 
